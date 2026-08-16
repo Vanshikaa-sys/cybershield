@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI CyberShield — Intelligent Cybersecurity & Threat Detection Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#060A12;
+  --bg-alt:#080E18;
+  --panel:#0C1420;
+  --panel-2:#111B2B;
+  --panel-3:#16223570;
+  --border:#1D2A3D;
+  --border-bright:#2C3E56;
+  --cyan:#2DD4EE;
+  --cyan-dim:#0E2530;
+  --green:#34E5A0;
+  --green-dim:#0E2A22;
+  --red:#FF5D73;
+  --red-dim:#301019;
+  --amber:#FFC24B;
+  --amber-dim:#2E2210;
+  --text:#EAF1F8;
+  --muted:#8A9BB4;
+  --muted-2:#54627A;
+  --display:'Sora', sans-serif;
+  --sans:'Inter', sans-serif;
+  --mono:'IBM Plex Mono', monospace;
+  --shadow-sm:0 2px 10px rgba(0,0,0,.25);
+  --shadow-md:0 10px 30px rgba(0,0,0,.35);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+  --glow-cyan:0 0 0 1px rgba(45,212,238,.25), 0 8px 30px rgba(45,212,238,.18);
+  --glow-green:0 8px 30px rgba(52,229,160,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--cyan);color:#00131a;}
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan);}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+b{font-weight:700;}
+
+/* ---------- BACKGROUND LAYERS ---------- */
+#net-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 55% at 50% 0%, rgba(45,212,238,.08), transparent 60%), radial-gradient(ellipse 60% 40% at 100% 100%, rgba(52,229,160,.06), transparent 60%);}
+.grid-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);background-size:56px 56px;opacity:.18;mask-image:radial-gradient(ellipse 75% 45% at 50% 0%, #000 35%, transparent 100%);}
+
+/* ---------- LOADER ---------- */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity .5s ease, visibility .5s ease;}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.loader-mark{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--green));display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(45,212,238,.4);animation:loaderPulse 1.3s ease-in-out infinite;}
+.loader-mark svg{width:27px;height:27px;fill:#031018;}
+@keyframes loaderPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.loader-text{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--muted);letter-spacing:.5px;}
+.loader-bar-wrap{width:200px;height:3px;background:var(--panel-2);border-radius:3px;overflow:hidden;}
+.loader-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 12px var(--cyan);}
+
+/* ---------- TICKER ---------- */
+#ticker-wrap{position:fixed;top:0;left:0;right:0;z-index:99;height:34px;background:var(--bg-alt);border-bottom:1px solid var(--border);overflow:hidden;display:flex;align-items:center;}
+#ticker-track{display:flex;gap:48px;white-space:nowrap;animation:tickerScroll 34s linear infinite;padding-left:100%;}
+.ticker-item{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.ticker-item .d{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.ticker-item .d.g{background:var(--green);box-shadow:0 0 6px var(--green);}
+.ticker-item .d.r{background:var(--red);box-shadow:0 0 6px var(--red);}
+.ticker-item .d.c{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+@keyframes tickerScroll{to{transform:translateX(-100%);}}
+
+/* ---------- NAV ---------- */
+nav{position:fixed;top:34px;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 40px;background:rgba(6,10,18,.78);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:all .3s ease;}
+nav.scrolled{border-bottom-color:var(--border);}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.2px;}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--green));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(45,212,238,.3);}
+.logo-mark svg{width:16px;height:16px;fill:#031018;}
+.nav-links{display:flex;gap:30px;font-size:13.5px;font-weight:500;}
+.nav-links a{color:var(--muted);position:relative;padding:6px 0;transition:color .25s;}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--cyan);border-radius:2px;transition:width .25s ease;box-shadow:0 0 8px var(--cyan);}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{width:100%;}
+.nav-links a.active{color:var(--cyan);}
+.nav-links a.active::after{width:100%;}
+.nav-actions{display:flex;align-items:center;gap:10px;}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:flex;align-items:center;justify-content:center;transition:all .2s ease;color:var(--muted);position:relative;}
+.icon-btn:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:var(--glow-cyan);}
+.icon-btn svg{width:16px;height:16px;}
+.icon-btn.muted{color:var(--muted-2);}
+.kbd-hint{font-family:var(--mono);font-size:10px;color:var(--muted-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;margin-left:6px;}
+.search-btn{display:flex;align-items:center;gap:8px;padding:0 12px;width:auto;font-family:var(--mono);font-size:12px;}
+.btn-primary{font-size:13.5px;font-weight:600;padding:10px 20px;border-radius:9px;border:1px solid var(--cyan);background:var(--cyan-dim);color:var(--cyan);transition:all .2s ease;}
+.btn-primary:hover{background:var(--cyan);color:#031018;box-shadow:var(--glow-cyan);}
+
+/* ---------- PROGRESS WIDGET ---------- */
+#progress-widget{position:fixed;bottom:22px;left:22px;z-index:90;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:12px;transition:transform .3s ease;}
+#progress-widget:hover{border-color:var(--border-bright);}
+.pw-ring{position:relative;width:38px;height:38px;flex-shrink:0;}
+.pw-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.pw-ring circle{fill:none;stroke-width:4;}
+.pw-ring .bg{stroke:var(--panel-2);}
+.pw-ring .fg{stroke:var(--green);stroke-linecap:round;stroke-dasharray:100.5;stroke-dashoffset:100.5;transition:stroke-dashoffset .6s ease;}
+.pw-ring .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--green);}
+.pw-text .t1{font-family:var(--display);font-size:12.5px;font-weight:700;}
+.pw-text .t2{font-size:10.5px;color:var(--muted-2);}
+@media(max-width:700px){#progress-widget{display:none;}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;z-index:1;min-height:92vh;display:flex;align-items:center;padding:174px 40px 70px;max-width:1280px;margin:0 auto;gap:60px;}
+.hero-left{flex:1.05;}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--cyan);display:inline-flex;align-items:center;gap:9px;margin-bottom:22px;background:var(--cyan-dim);padding:7px 14px;border-radius:20px;border:1px solid rgba(45,212,238,.25);}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.3);}}
+.hero h1{font-family:var(--display);font-size:clamp(32px,4.3vw,54px);line-height:1.1;font-weight:800;letter-spacing:-1.2px;margin-bottom:22px;}
+.hero h1 .accent{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p.lead{color:var(--muted);font-size:16.5px;line-height:1.7;max-width:520px;margin-bottom:32px;}
+.hero-ctas{display:flex;gap:14px;margin-bottom:44px;flex-wrap:wrap;}
+.btn-ghost{font-size:14px;font-weight:600;padding:13px 22px;border-radius:9px;border:1px solid var(--border-bright);color:var(--text);background:var(--panel);transition:all .2s ease;display:flex;align-items:center;gap:8px;}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+.btn-hero{font-size:14.5px;font-weight:700;padding:15px 26px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--cyan),var(--green));color:#031018;box-shadow:0 10px 34px rgba(45,212,238,.28);transition:all .2s ease;}
+.btn-hero:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(45,212,238,.4);}
+.stat-row{display:flex;gap:38px;}
+.stat .num{font-family:var(--display);font-size:25px;font-weight:800;}
+.stat .num.g{color:var(--green);}
+.stat .lbl{font-size:11px;color:var(--muted-2);margin-top:3px;font-weight:500;letter-spacing:.3px;}
+
+/* hero visual */
+.hero-right{flex:1;position:relative;display:flex;justify-content:center;}
+.hero-card{width:min(430px,92vw);background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:22px;position:relative;}
+.hero-card::before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:linear-gradient(135deg, rgba(45,212,238,.4), transparent 40%, transparent 60%, rgba(52,229,160,.3));-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}
+.hero-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.hero-card-top .t{font-family:var(--mono);font-weight:600;font-size:12.5px;color:var(--muted);}
+.hc-dots{display:flex;gap:5px;}
+.hc-dots span{width:7px;height:7px;border-radius:50%;background:var(--border-bright);}
+.hc-score-row{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+.hc-ring{position:relative;width:82px;height:82px;flex-shrink:0;}
+.hc-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.hc-ring circle{fill:none;stroke-width:7;}
+.hc-ring .bg{stroke:var(--panel-2);}
+.hc-ring .fg{stroke:var(--green);stroke-linecap:round;stroke-dasharray:207;stroke-dashoffset:207;transition:stroke-dashoffset 1.6s cubic-bezier(.3,.8,.3,1);filter:drop-shadow(0 0 6px rgba(52,229,160,.5));}
+.hc-score-label .l1{font-size:12.5px;color:var(--muted);}
+.hc-score-label .l2{font-family:var(--display);font-weight:700;font-size:15px;color:var(--green);}
+.hc-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--border);font-size:12.5px;}
+.hc-row .name{color:var(--text);font-family:var(--mono);}
+.hc-tag{padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.hc-tag.safe{background:var(--green-dim);color:var(--green);}
+.hc-tag.risk{background:var(--red-dim);color:var(--red);}
+.hc-tag.warn{background:var(--amber-dim);color:var(--amber);}
+.float-chip{position:absolute;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow-md);font-size:11.5px;font-weight:600;font-family:var(--mono);display:flex;align-items:center;gap:8px;animation:floatY 4.5s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.float-chip .dot{width:8px;height:8px;border-radius:50%;}
+.float-chip.fc1{top:-16px;left:-28px;animation-delay:.2s;}
+.float-chip.fc1 .dot{background:var(--green);box-shadow:0 0 8px var(--green);}
+.float-chip.fc2{bottom:6px;right:-24px;animation-delay:1.4s;}
+.float-chip.fc2 .dot{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+
+/* ---------- SECTION SHARED ---------- */
+section{position:relative;z-index:1;padding:96px 40px;max-width:1280px;margin:0 auto;}
+.sec-head{margin-bottom:50px;max-width:640px;}
+.sec-eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cyan);letter-spacing:1px;margin-bottom:12px;text-transform:uppercase;}
+.sec-head h2{font-family:var(--display);font-size:clamp(26px,2.8vw,36px);font-weight:800;letter-spacing:-.6px;margin-bottom:14px;}
+.sec-head p{color:var(--muted);font-size:15.5px;line-height:1.7;}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ---------- DASHBOARD ---------- */
+.dash-grid{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:18px;}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr;}}
+.panel-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px;transition:box-shadow .3s ease, transform .3s ease, border-color .3s ease;}
+.panel-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px);border-color:var(--border-bright);}
+.panel-card h3{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:20px;font-weight:600;}
+.score-ring{position:relative;width:148px;height:148px;margin:6px auto 16px;}
+.score-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.score-ring circle{fill:none;stroke-width:10;}
+.score-ring .bg{stroke:var(--panel-2);}
+.score-ring .fg{stroke:var(--green);stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset 1.8s cubic-bezier(.3,.8,.3,1);filter:drop-shadow(0 0 8px rgba(52,229,160,.5));}
+.score-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-num .n{font-family:var(--display);font-size:32px;font-weight:800;color:var(--green);}
+.score-num .l{font-size:11px;color:var(--muted-2);font-weight:500;}
+.score-sub{text-align:center;color:var(--muted);font-size:12.5px;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:12.5px;}
+.bar-row .lbl{width:82px;color:var(--muted);flex-shrink:0;font-weight:500;}
+.bar-track{flex:1;height:7px;background:var(--panel-2);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;width:0;transition:width 1.4s cubic-bezier(.3,.8,.3,1);}
+.bar-row .val{width:34px;text-align:right;color:var(--text);font-weight:600;font-family:var(--mono);}
+.alert-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.alert-item:last-child{border-bottom:none;}
+.alert-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.alert-dot.red{background:var(--red);box-shadow:0 0 6px var(--red);}
+.alert-dot.amber{background:var(--amber);box-shadow:0 0 6px var(--amber);}
+.alert-dot.green{background:var(--green);box-shadow:0 0 6px var(--green);}
+.alert-item .txt{flex:1;color:var(--text);}
+.alert-item .time{color:var(--muted-2);font-size:10.5px;font-family:var(--mono);}
+.scan-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.scan-row:last-child{border-bottom:none;}
+.scan-row span:first-child{color:var(--text);font-family:var(--mono);}
+.tag{padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.tag.safe{background:var(--green-dim);color:var(--green);}
+.tag.risk{background:var(--red-dim);color:var(--red);}
+.tag.warn{background:var(--amber-dim);color:var(--amber);}
+/* sparkline panel */
+.spark-wrap{height:70px;position:relative;margin-top:6px;}
+.spark-wrap canvas{width:100%;height:100%;}
+.spark-legend{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-top:8px;}
+
+/* ---------- THREAT MAP ---------- */
+.map-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
+@media(max-width:900px){.map-grid{grid-template-columns:1fr;}}
+.map-panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:10px;overflow:hidden;position:relative;height:400px;}
+.map-panel svg{width:100%;height:100%;}
+.map-dot{fill:var(--border-bright);}
+.map-pulse{position:absolute;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);}
+.map-pulse::before{content:"";position:absolute;inset:0;border-radius:50%;animation:mapPing 1.8s ease-out infinite;}
+.map-pulse.r{background:var(--red);box-shadow:0 0 10px var(--red);}
+.map-pulse.r::before{background:var(--red);}
+.map-pulse.g{background:var(--green);box-shadow:0 0 10px var(--green);}
+.map-pulse.g::before{background:var(--green);}
+@keyframes mapPing{0%{opacity:.6;transform:scale(1);}100%{opacity:0;transform:scale(4);}}
+.map-feed{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;height:400px;display:flex;flex-direction:column;}
+.map-feed h3{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px;font-weight:600;}
+.feed-list{flex:1;overflow-y:auto;display:flex;flex-direction:column-reverse;gap:10px;}
+.feed-item{font-size:12.5px;font-family:var(--mono);padding:10px 12px;border-radius:9px;background:var(--panel-2);border:1px solid var(--border);animation:feedIn .4s ease;}
+@keyframes feedIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.feed-item .loc{color:var(--muted-2);font-size:10.5px;}
+.feed-item.risk{color:var(--red);}
+.feed-item.safe{color:var(--green);}
+
+/* ---------- MODULES ---------- */
+.modules-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+@media(max-width:1080px){.modules-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.modules-grid{grid-template-columns:1fr;}}
+.mod-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:26px;transition:transform .28s ease, box-shadow .28s ease, border-color .28s ease;cursor:pointer;position:relative;overflow:hidden;}
+.mod-card::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s ease;background:radial-gradient(circle at 30% 0%, rgba(45,212,238,.1), transparent 60%);}
+.mod-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);border-color:var(--border-bright);}
+.mod-card:hover::before{opacity:1;}
+.mod-card.done{border-color:rgba(52,229,160,.35);}
+.mod-badge-done{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:11px;}
+.mod-num{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-bottom:16px;font-weight:600;position:relative;z-index:1;}
+.mod-icon{width:46px;height:46px;border-radius:12px;background:var(--panel-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:18px;transition:all .28s ease;position:relative;z-index:1;}
+.mod-card:hover .mod-icon{border-color:var(--cyan);box-shadow:var(--glow-cyan);}
+.mod-icon svg{width:21px;height:21px;stroke:var(--cyan);fill:none;stroke-width:1.7;}
+.mod-card h4{font-family:var(--display);font-size:16px;margin-bottom:9px;font-weight:700;letter-spacing:-.2px;position:relative;z-index:1;}
+.mod-card p{color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px;position:relative;z-index:1;}
+.mod-try{font-size:13px;font-weight:600;color:var(--cyan);display:flex;align-items:center;gap:6px;position:relative;z-index:1;}
+.mod-try svg{width:13px;height:13px;transition:transform .25s ease;}
+.mod-card:hover .mod-try svg{transform:translateX(4px);}
+
+/* ---------- LEARNING HUB ---------- */
+.tips-row{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scrollbar-width:thin;}
+.tip-card{min-width:260px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;transition:box-shadow .25s, transform .25s, border-color .25s;}
+.tip-card:hover{box-shadow:var(--shadow-sm);transform:translateY(-3px);border-color:var(--border-bright);}
+.tip-card .k{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--amber);letter-spacing:.5px;margin-bottom:10px;text-transform:uppercase;}
+.tip-card p{font-size:13.5px;color:var(--text);line-height:1.6;}
+.quiz-box{margin-top:36px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:560px;}
+.quiz-box h4{font-family:var(--display);margin-bottom:18px;font-size:16px;font-weight:700;}
+.quiz-opt{display:block;width:100%;text-align:left;padding:13px 16px;margin-bottom:9px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:13.5px;transition:all .2s ease;font-family:var(--sans);font-weight:500;}
+.quiz-opt:hover{border-color:var(--cyan);background:var(--cyan-dim);}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red);}
+#quiz-feedback{font-size:13px;margin-top:10px;min-height:16px;color:var(--muted);font-weight:500;}
+
+/* ---------- TECH STACK ---------- */
+.stack-row{display:flex;flex-wrap:wrap;gap:12px;}
+.stack-pill{font-family:var(--mono);font-size:12.5px;font-weight:500;padding:10px 18px;border-radius:24px;border:1px solid var(--border);background:var(--panel);color:var(--muted);transition:all .22s ease;}
+.stack-pill:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:var(--glow-cyan);transform:translateY(-1px);}
+
+/* ---------- FLOW ---------- */
+.flow-row{display:flex;align-items:center;flex-wrap:wrap;gap:0;}
+.flow-step{font-family:var(--mono);font-size:12.5px;font-weight:500;padding:12px 18px;border-radius:9px;border:1px solid var(--border);background:var(--panel);color:var(--text);transition:all .22s ease;}
+.flow-step:hover{border-color:var(--cyan);color:var(--cyan);}
+.flow-arrow{color:var(--muted-2);margin:0 12px;font-size:15px;}
+
+/* ---------- TEAM ---------- */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:800px){.team-grid{grid-template-columns:1fr;}}
+.team-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px;transition:all .25s ease;}
+.team-card:hover{box-shadow:var(--shadow-sm);transform:translateY(-3px);border-color:var(--border-bright);}
+.team-card .role{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:.5px;margin-bottom:10px;text-transform:uppercase;}
+.team-card p{color:var(--muted);font-size:13.5px;line-height:1.6;}
+
+/* ---------- CTA / FOOTER ---------- */
+.cta-band{text-align:center;padding:90px 40px;position:relative;z-index:1;}
+.cta-inner{max-width:720px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:64px 40px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;}
+.cta-inner::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 0%, rgba(45,212,238,.1), transparent 70%);pointer-events:none;}
+.cta-band h2{font-family:var(--display);font-size:clamp(24px,3vw,36px);margin-bottom:16px;font-weight:800;letter-spacing:-.5px;}
+.cta-band p{color:var(--muted);margin-bottom:30px;font-size:15.5px;}
+footer{border-top:1px solid var(--border);padding:32px 40px;text-align:center;font-size:12.5px;color:var(--muted-2);position:relative;z-index:1;font-family:var(--mono);}
+
+/* ---------- MODAL ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(3,6,12,.7);backdrop-filter:blur(5px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .25s ease;}
+.modal-overlay.open{display:flex;opacity:1;}
+.modal{width:min(560px,94vw);max-height:86vh;overflow-y:auto;background:var(--panel);border:1px solid var(--border-bright);border-radius:20px;padding:32px;position:relative;box-shadow:0 40px 90px rgba(0,0,0,.6);transform:scale(.96) translateY(8px);transition:transform .3s cubic-bezier(.2,.9,.3,1.05);}
+.modal-overlay.open .modal{transform:scale(1) translateY(0);}
+.modal-close{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:9px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .2s ease;font-size:14px;}
+.modal-close:hover{border-color:var(--red);color:var(--red);}
+.modal h3{font-family:var(--display);font-size:19px;margin-bottom:6px;display:flex;align-items:center;gap:10px;font-weight:700;}
+.modal .sub{color:var(--muted);font-size:13.5px;margin-bottom:24px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);margin-bottom:7px;letter-spacing:.3px;}
+.field input, .field textarea{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:var(--mono);font-size:13.5px;transition:border-color .2s ease;}
+.field input:focus, .field textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-dim);}
+.field textarea{resize:vertical;min-height:90px;}
+.modal-btn{width:100%;padding:14px;border-radius:10px;border:none;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--cyan),var(--green));color:#031018;transition:all .22s ease;}
+.modal-btn:hover{box-shadow:var(--glow-cyan);transform:translateY(-1px);}
+.modal-btn.secondary{background:var(--panel-2);border:1px solid var(--border);color:var(--text);margin-top:10px;}
+.modal-btn.secondary:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:none;}
+.result-box{margin-top:18px;padding:18px;border-radius:12px;border:1px solid var(--border);background:var(--panel-2);font-size:13.5px;display:none;}
+.result-box.show{display:block;animation:fadeSlide .35s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.result-verdict{font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.result-verdict.safe{color:var(--green);}
+.result-verdict.risk{color:var(--red);}
+.result-verdict.warn{color:var(--amber);}
+.result-box .line{color:var(--muted);margin-top:5px;line-height:1.6;}
+.result-box .hl{color:var(--red);background:var(--red-dim);padding:1px 5px;border-radius:4px;font-weight:600;}
+.strength-meter{height:8px;border-radius:4px;background:var(--panel-2);overflow:hidden;margin-top:10px;}
+.strength-fill{height:100%;width:0;transition:width .5s ease, background .5s ease;}
+.chat-log{max-height:260px;overflow-y:auto;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;}
+.chat-msg{padding:11px 15px;border-radius:12px;font-size:13.5px;line-height:1.55;max-width:85%;}
+.chat-msg.bot{background:var(--panel-2);border:1px solid var(--border);align-self:flex-start;}
+.chat-msg.user{background:var(--cyan-dim);align-self:flex-end;color:var(--text);}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.chip{font-size:12px;font-weight:500;padding:8px 13px;border-radius:20px;border:1px solid var(--border);color:var(--muted);transition:all .2s ease;}
+.chip:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim);}
+.progress-line{height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden;margin-top:14px;}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .1s linear;}
+.file-drop{border:1.5px dashed var(--border-bright);border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:13px;font-weight:500;transition:all .22s ease;cursor:pointer;}
+.file-drop:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim);}
+
+/* ---------- COMMAND PALETTE ---------- */
+#cmdk-overlay{position:fixed;inset:0;background:rgba(3,6,12,.7);backdrop-filter:blur(5px);z-index:1100;display:none;align-items:flex-start;justify-content:center;padding-top:14vh;}
+#cmdk-overlay.open{display:flex;}
+#cmdk-box{width:min(560px,92vw);background:var(--panel);border:1px solid var(--border-bright);border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden;}
+#cmdk-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);padding:18px 20px;color:var(--text);font-size:15px;font-family:var(--sans);outline:none;}
+#cmdk-input::placeholder{color:var(--muted-2);}
+#cmdk-list{max-height:340px;overflow-y:auto;padding:8px;}
+.cmdk-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:background .15s ease;}
+.cmdk-item.active, .cmdk-item:hover{background:var(--panel-2);}
+.cmdk-icon{width:32px;height:32px;border-radius:8px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cmdk-icon svg{width:15px;height:15px;stroke:var(--cyan);fill:none;stroke-width:1.7;}
+.cmdk-item.active .cmdk-icon{background:var(--cyan-dim);}
+.cmdk-title{font-size:13.5px;font-weight:600;}
+.cmdk-sub{font-size:11.5px;color:var(--muted-2);}
+.cmdk-empty{padding:24px;text-align:center;color:var(--muted-2);font-size:13px;}
+
+/* toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--border-bright);color:var(--text);font-size:13px;font-weight:500;padding:13px 22px;border-radius:10px;z-index:1200;opacity:0;transition:all .35s ease;pointer-events:none;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.badge{border-color:var(--amber);}
+
+@media(max-width:900px){
+  nav{padding:12px 20px;top:34px;}
+  .nav-links{display:none;}
+  .hero{flex-direction:column;padding:150px 20px 60px;}
+  section{padding:64px 20px;}
+  .dash-grid{gap:14px;}
+  .cta-inner{padding:44px 24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-mark"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5.4 3.8 9.7 9 11 5.2-1.3 9-5.6 9-11V6l-9-4Z"/></svg></div>
+  <div class="loader-text">BOOTING AI CYBERSHIELD…</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+</div>
+
+<canvas id="net-canvas"></canvas>
+<div class="vignette"></div>
+<div class="grid-overlay"></div>
+
+<!-- LIVE TICKER -->
+<div id="ticker-wrap"><div id="ticker-track"></div></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5.4 3.8 9.7 9 11 5.2-1.3 9-5.6 9-11V6l-9-4Z"/></svg></div>
+    AI CyberShield
+  </div>
+  <div class="nav-links">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#threatmap">Threat Map</a>
+    <a href="#modules">Modules</a>
+    <a href="#hub">Learning Hub</a>
+  </div>
+  <div class="nav-actions">
+    <button class="icon-btn search-btn" id="cmdk-btn" title="Search (press /)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span class="kbd-hint">/</span>
+    </button>
+    <button class="icon-btn" id="sound-toggle" title="Toggle sound">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+    </button>
+    <button class="btn-primary" id="login-btn">Login</button>
+  </div>
+</nav>
+
+<!-- PROGRESS WIDGET -->
+<div id="progress-widget">
+  <div class="pw-ring"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"></circle><circle class="fg" id="pw-circle" cx="20" cy="20" r="16"></circle></svg><div class="n" id="pw-num">0/8</div></div>
+  <div class="pw-text"><div class="t1">Security Analyst</div><div class="t2" id="pw-sub">0 modules explored</div></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="eyebrow"><span class="pulse-dot"></span>LIVE THREAT MONITORING ACTIVE</div>
+    <h1>Detect threats before they reach <span class="accent">you.</span></h1>
+    <p class="lead">AI CyberShield fuses machine intelligence with real-time threat databases to scan URLs, emails, passwords and files — then explains exactly why something is dangerous, in plain language.</p>
+    <div class="hero-ctas">
+      <button class="btn-hero" id="launch-dashboard">Launch Dashboard →</button>
+      <button class="btn-ghost" id="watch-demo">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Try a live scan
+      </button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num g" id="stat-threats">0</div><div class="lbl">THREATS BLOCKED</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">AI MODULES</div></div>
+      <div class="stat"><div class="num">99.2%</div><div class="lbl">DETECTION RATE</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card">
+      <div class="hero-card-top"><span class="t">// security_overview.log</span><div class="hc-dots"><span></span><span></span><span></span></div></div>
+      <div class="hc-score-row">
+        <div class="hc-ring"><svg viewBox="0 0 82 82"><circle class="bg" cx="41" cy="41" r="33"></circle><circle class="fg" id="hc-circle" cx="41" cy="41" r="33"></circle></svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:17px;">82</div>
+        </div>
+        <div class="hc-score-label"><div class="l1">Security Score</div><div class="l2">Good standing</div></div>
+      </div>
+      <div class="hc-row"><span class="name">secure-payments.net</span><span class="hc-tag risk">Risk</span></div>
+      <div class="hc-row"><span class="name">invoice_final.pdf</span><span class="hc-tag safe">Clean</span></div>
+      <div class="hc-row"><span class="name">Password strength</span><span class="hc-tag warn">Weak</span></div>
+      <div class="hc-row"><span class="name">github.com</span><span class="hc-tag safe">Safe</span></div>
+      <div class="float-chip fc1"><span class="dot"></span>Scan complete</div>
+      <div class="float-chip fc2"><span class="dot"></span>AI powered</div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="sec-head reveal">
+    <div class="sec-eyebrow">01 · Module</div>
+    <h2>Command center dashboard</h2>
+    <p>Your security posture, at a glance — live score, network activity, and alerts that actually explain themselves.</p>
+  </div>
+  <div class="dash-grid reveal">
+    <div class="panel-card">
+      <h3>Security Score</h3>
+      <div class="score-ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="65"></circle><circle class="fg" id="score-circle" cx="75" cy="75" r="65"></circle></svg>
+        <div class="score-num"><div class="n" id="score-val">0</div><div class="l">/ 100</div></div>
+      </div>
+      <div class="score-sub">System hardened — 3 minor advisories</div>
+    </div>
+    <div class="panel-card">
+      <h3>Threat Statistics</h3>
+      <div class="bar-row"><span class="lbl">Phishing</span><div class="bar-track"><div class="bar-fill" data-w="72" style="background:var(--red)"></div></div><span class="val">72%</span></div>
+      <div class="bar-row"><span class="lbl">Malware</span><div class="bar-track"><div class="bar-fill" data-w="41" style="background:var(--amber)"></div></div><span class="val">41%</span></div>
+      <div class="bar-row"><span class="lbl">Weak Pass</span><div class="bar-track"><div class="bar-fill" data-w="58" style="background:var(--cyan)"></div></div><span class="val">58%</span></div>
+      <div class="bar-row"><span class="lbl">Blocked</span><div class="bar-track"><div class="bar-fill" data-w="93" style="background:var(--green)"></div></div><span class="val">93%</span></div>
+      <h3 style="margin-top:20px;">Alerts</h3>
+      <div class="alert-item"><span class="alert-dot red"></span><span class="txt">Suspicious login attempt flagged</span><span class="time">2m</span></div>
+      <div class="alert-item"><span class="alert-dot amber"></span><span class="txt">Password reused across 3 sites</span><span class="time">1h</span></div>
+      <div class="alert-item"><span class="alert-dot green"></span><span class="txt">File scan completed — clean</span><span class="time">3h</span></div>
+    </div>
+    <div class="panel-card">
+      <h3>Live Network Traffic</h3>
+      <div class="spark-wrap"><canvas id="spark-canvas"></canvas></div>
+      <div class="spark-legend"><span>-60s</span><span id="spark-now">now</span></div>
+      <h3 style="margin-top:20px;">Recent Scans</h3>
+      <div class="scan-row"><span>secure-bank-login.com</span><span class="tag risk">RISK</span></div>
+      <div class="scan-row"><span>invoice_final.pdf</span><span class="tag safe">CLEAN</span></div>
+      <div class="scan-row"><span>github.com</span><span class="tag safe">SAFE</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- THREAT MAP -->
+<section id="threatmap">
+  <div class="sec-head reveal">
+    <div class="sec-eyebrow">02 · Global Intelligence</div>
+    <h2>Live global threat map</h2>
+    <p>A simulated feed of threats detected and blocked worldwide, updating in real time.</p>
+  </div>
+  <div class="map-grid reveal">
+    <div class="map-panel" id="map-panel">
+      <svg id="map-svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="map-feed">
+      <h3>Live Detection Feed</h3>
+      <div class="feed-list" id="feed-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="sec-head reveal">
+    <div class="sec-eyebrow">03 · Modules</div>
+    <h2>Eight tools. One shield.</h2>
+    <p>Every module runs on real detection logic in this demo — try one below to unlock a badge.</p>
+  </div>
+  <div class="modules-grid reveal" id="modules-grid"></div>
+</section>
+
+<!-- LEARNING HUB -->
+<section id="hub">
+  <div class="sec-head reveal">
+    <div class="sec-eyebrow">04 · Learning Hub</div>
+    <h2>Stay a step ahead</h2>
+    <p>Daily tips, plain-language explainers, and a quick quiz to test what you know.</p>
+  </div>
+  <div class="tips-row reveal">
+    <div class="tip-card"><div class="k">Tip of the day</div><p>Hover over a link before clicking — if the preview URL doesn't match the text, don't trust it.</p></div>
+    <div class="tip-card"><div class="k">Attack type</div><p>Ransomware encrypts your files and demands payment for the key. Backups are your best defense.</p></div>
+    <div class="tip-card"><div class="k">Best practice</div><p>Use a password manager and enable 2FA everywhere it's offered — especially email and banking.</p></div>
+    <div class="tip-card"><div class="k">Attack type</div><p>SQL Injection sneaks database commands through input fields. Parameterized queries stop it cold.</p></div>
+    <div class="tip-card"><div class="k">Tip of the day</div><p>Legit companies never ask for your password by email. Ever.</p></div>
+  </div>
+  <div class="quiz-box reveal">
+    <h4>Quick quiz: What is phishing?</h4>
+    <button class="quiz-opt" data-correct="false">A type of firewall hardware</button>
+    <button class="quiz-opt" data-correct="true">A scam that tricks users into revealing sensitive info</button>
+    <button class="quiz-opt" data-correct="false">A method of encrypting files</button>
+    <div id="quiz-feedback"></div>
+  </div>
+</section>
+
+
+<div class="cta-band reveal">
+  <div class="cta-inner">
+    <h2>Ready to see your security score?</h2>
+    <p>No signup needed for the demo — launch the dashboard and try any module.</p>
+    <button class="btn-hero" onclick="document.getElementById('launch-dashboard').click()">Launch Dashboard →</button>
+  </div>
+</div>
+
+<footer>AI CyberShield — Intelligent Cybersecurity & Threat Detection Platform · Final Year BCA Project · Demo Build</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal-body"></div></div>
+
+<!-- COMMAND PALETTE -->
+<div id="cmdk-overlay">
+  <div id="cmdk-box">
+    <input id="cmdk-input" type="text" placeholder="Search modules, sections… (Esc to close)" autocomplete="off">
+    <div id="cmdk-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= SOUND ENGINE ================= */
+let audioCtx = null;
+let soundOn = true;
+function ctx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } return audioCtx; }
+function beep(freq=440, dur=.07, type='sine', gain=.035, delay=0){
+  if(!soundOn) return;
+  try{
+    const c = ctx();
+    const o = c.createOscillator(); const g = c.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = gain;
+    o.connect(g); g.connect(c.destination);
+    const t = c.currentTime + delay;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + .02);
+  }catch(e){}
+}
+function soundClick(){ beep(720, .05, 'sine', .03); }
+function soundSuccess(){ beep(600,.08,'sine',.035); beep(880,.1,'sine',.03,.08); }
+function soundAlert(){ beep(300,.12,'sine',.035); beep(240,.14,'sine',.03,.1); }
+function soundBadge(){ beep(660,.09,'sine',.04); beep(880,.09,'sine',.04,.09); beep(1180,.14,'sine',.04,.18); }
+
+document.getElementById('sound-toggle').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.classList.toggle('muted', !soundOn);
+  showToast(soundOn ? '🔊 Sound enabled' : '🔇 Sound muted');
+});
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  try{ window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate=1.03; u.pitch=1; u.volume=.75; window.speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ================= LOADER ================= */
+let lp = 0;
+const loaderBar = document.getElementById('loader-bar');
+const loaderIv = setInterval(()=>{
+  lp += 9 + Math.random()*11;
+  if(lp>=100){ lp=100; clearInterval(loaderIv); loaderBar.style.width='100%';
+    setTimeout(()=>{ document.getElementById('loader').classList.add('hidden'); soundSuccess(); }, 250);
+    return;
+  }
+  loaderBar.style.width = lp+'%';
+}, 120);
+
+/* ================= NAV SHADOW ================= */
+const navEl = document.getElementById('nav');
+window.addEventListener('scroll', ()=> navEl.classList.toggle('scrolled', window.scrollY > 20));
+
+/* ================= PARTICLE NETWORK BACKGROUND ================= */
+const netCanvas = document.getElementById('net-canvas');
+const nctx = netCanvas.getContext('2d');
+let NW, NH, nodes;
+function resizeNet(){
+  NW = netCanvas.width = window.innerWidth;
+  NH = netCanvas.height = window.innerHeight;
+  const count = Math.min(70, Math.floor((NW*NH)/22000));
+  nodes = Array.from({length:count}, ()=>({
+    x: Math.random()*NW, y: Math.random()*NH,
+    vx: (Math.random()-0.5)*0.35, vy: (Math.random()-0.5)*0.35
+  }));
+}
+resizeNet(); window.addEventListener('resize', resizeNet);
+function drawNet(){
+  nctx.clearRect(0,0,NW,NH);
+  nodes.forEach(n=>{
+    n.x += n.vx; n.y += n.vy;
+    if(n.x<0||n.x>NW) n.vx*=-1;
+    if(n.y<0||n.y>NH) n.vy*=-1;
+  });
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i], b=nodes[j];
+      const dx=a.x-b.x, dy=a.y-b.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist < 130){
+        nctx.strokeStyle = `rgba(45,212,238,${(1-dist/130)*0.14})`;
+        nctx.lineWidth = 1;
+        nctx.beginPath(); nctx.moveTo(a.x,a.y); nctx.lineTo(b.x,b.y); nctx.stroke();
+      }
+    }
+  }
+  nodes.forEach(n=>{
+    nctx.fillStyle = 'rgba(45,212,238,0.55)';
+    nctx.beginPath(); nctx.arc(n.x,n.y,1.6,0,Math.PI*2); nctx.fill();
+  });
+  requestAnimationFrame(drawNet);
+}
+drawNet();
+
+/* ================= LIVE TICKER ================= */
+const tickerEvents = [
+  ['g','Blocked phishing attempt — secure-verify-alert.com'],
+  ['c','File scan complete — 0/71 engines flagged'],
+  ['r','Malware signature detected — Trojan.GenKD blocked'],
+  ['g','Password upgraded from Weak to Strong'],
+  ['c','New user session verified with 2FA'],
+  ['r','Suspicious login attempt blocked — IP 185.23.x.x'],
+  ['g','Email flagged as phishing — 3 links removed'],
+  ['c','Threat database synced — 40,281 new signatures'],
+  ['g','SQL Injection attempt blocked on login form'],
+  ['c','Report generated and saved to history']
+];
+const tickerTrack = document.getElementById('ticker-track');
+function buildTicker(){
+  let html = '';
+  for(let i=0;i<3;i++){
+    tickerEvents.forEach(([c,txt])=>{
+      html += `<span class="ticker-item"><span class="d ${c}"></span>${txt}</span>`;
+    });
+  }
+  tickerTrack.innerHTML = html;
+}
+buildTicker();
+
+/* ================= REVEAL ON SCROLL ================= */
+const io = new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }); },{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ================= COUNTERS ================= */
+function animateCount(el, target, dur=1600){
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min((now-start)/dur, 1);
+    const eased = 1 - Math.pow(1-p, 3);
+    el.textContent = Math.floor(eased * target).toLocaleString();
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+setTimeout(()=> animateCount(document.getElementById('stat-threats'), 128492), 700);
+setTimeout(()=>{ document.getElementById('hc-circle').style.strokeDashoffset = 207 - (207*82/100); }, 700);
+/* keep threats counter creeping up forever */
+setInterval(()=>{
+  const el = document.getElementById('stat-threats');
+  const cur = parseInt(el.textContent.replace(/,/g,'')) || 128492;
+  el.textContent = (cur + Math.floor(Math.random()*3)).toLocaleString();
+}, 2600);
+
+/* ================= DASHBOARD ANIMATE ON SCROLL ================= */
+let dashAnimated = false;
+const dashIO = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !dashAnimated){
+      dashAnimated = true;
+      const circle = document.getElementById('score-circle');
+      const scoreVal = document.getElementById('score-val');
+      const circumference = 408, score = 82;
+      circle.style.strokeDashoffset = circumference - (circumference*score/100);
+      animateCount(scoreVal, score, 1300);
+      document.querySelectorAll('.bar-fill').forEach(b=> setTimeout(()=>{ b.style.width = b.dataset.w + '%'; }, 200));
+      startSparkline();
+    }
+  });
+},{threshold:.3});
+dashIO.observe(document.getElementById('dashboard'));
+
+/* ================= NETWORK TRAFFIC SPARKLINE ================= */
+function startSparkline(){
+  const canvas = document.getElementById('spark-canvas');
+  const sc = canvas.getContext('2d');
+  function fit(){ canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+  fit(); window.addEventListener('resize', fit);
+  let data = Array.from({length:40}, ()=> 20 + Math.random()*40);
+  function draw(){
+    data.push(Math.max(8, Math.min(70, data[data.length-1] + (Math.random()-0.5)*18)));
+    data.shift();
+    const w = canvas.width, h = canvas.height;
+    sc.clearRect(0,0,w,h);
+    const step = w/(data.length-1);
+    const grad = sc.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'rgba(45,212,238,.35)'); grad.addColorStop(1,'rgba(45,212,238,0)');
+    sc.beginPath(); sc.moveTo(0,h);
+    data.forEach((v,i)=> sc.lineTo(i*step, h-(v/70)*h));
+    sc.lineTo(w,h); sc.closePath(); sc.fillStyle = grad; sc.fill();
+    sc.beginPath();
+    data.forEach((v,i)=>{ const x=i*step, y=h-(v/70)*h; i===0?sc.moveTo(x,y):sc.lineTo(x,y); });
+    sc.strokeStyle = '#2DD4EE'; sc.lineWidth = 1.8; sc.stroke();
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ================= THREAT MAP ================= */
+const mapSvg = document.getElementById('map-svg');
+(function buildMapDots(){
+  let html = '';
+  for(let x=20; x<800; x+=24){
+    for(let y=20; y<380; y+=24){
+      if(Math.random() > 0.55) html += `<circle class="map-dot" cx="${x}" cy="${y}" r="1.4"></circle>`;
+    }
+  }
+  mapSvg.innerHTML = html;
+})();
+const mapPanel = document.getElementById('map-panel');
+const mapLocations = [
+  'New York, US','Berlin, DE','Mumbai, IN','São Paulo, BR','Tokyo, JP','London, UK','Singapore, SG',
+  'Toronto, CA','Lagos, NG','Sydney, AU','Moscow, RU','Cairo, EG','Jakarta, ID','Paris, FR'
+];
+const feedList = document.getElementById('feed-list');
+const feedTemplates = [
+  ['risk','🚨 Phishing attempt blocked'],
+  ['risk','🚨 Malware signature matched'],
+  ['risk','🚨 Suspicious login blocked'],
+  ['safe','✅ File scan completed clean'],
+  ['safe','✅ Password upgraded to strong'],
+  ['safe','✅ 2FA verification passed']
+];
+function spawnMapPulse(){
+  const x = 6 + Math.random()*88, y = 10 + Math.random()*80;
+  const isRisk = Math.random() < 0.45;
+  const pulse = document.createElement('div');
+  pulse.className = 'map-pulse ' + (isRisk ? 'r' : 'g');
+  pulse.style.left = x+'%'; pulse.style.top = y+'%';
+  mapPanel.appendChild(pulse);
+  setTimeout(()=> pulse.remove(), 1900);
+
+  const [cls, txt] = feedTemplates[Math.floor(Math.random()*feedTemplates.length)];
+  const loc = mapLocations[Math.floor(Math.random()*mapLocations.length)];
+  const item = document.createElement('div');
+  item.className = 'feed-item ' + cls;
+  item.innerHTML = `${txt}<div class="loc">${loc} · just now</div>`;
+  feedList.appendChild(item);
+  while(feedList.children.length > 30) feedList.removeChild(feedList.firstChild);
+  feedList.scrollTop = feedList.scrollHeight;
+}
+for(let i=0;i<5;i++) setTimeout(spawnMapPulse, i*350);
+setInterval(spawnMapPulse, 1400);
+
+/* ================= TOAST ================= */
+function showToast(msg, isBadge){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('badge', !!isBadge);
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(()=> t.classList.remove('show'), 2800);
+}
+
+/* ================= GAMIFICATION: PROGRESS WIDGET ================= */
+const exploredModules = new Set();
+const pwCircle = document.getElementById('pw-circle');
+const pwNum = document.getElementById('pw-num');
+const pwSub = document.getElementById('pw-sub');
+const badgeNames = {
+  dashboard:'Dashboard Analyst', url:'URL Detective', email:'Inbox Guardian', password:'Password Pro',
+  malware:'Malware Hunter', chatbot:'AI Whisperer', hub:'Knowledge Seeker', login:'Access Controller'
+};
+function markExplored(action){
+  if(exploredModules.has(action)) return;
+  exploredModules.add(action);
+  const total = 8;
+  const pct = exploredModules.size/total;
+  pwCircle.style.strokeDashoffset = 100.5 - (100.5*pct);
+  pwNum.textContent = exploredModules.size+'/'+total;
+  pwSub.textContent = exploredModules.size + ' module' + (exploredModules.size===1?'':'s') + ' explored';
+  const card = document.querySelector(`.mod-card[data-action="${action}"]`);
+  if(card && !card.classList.contains('done')){
+    card.classList.add('done');
+    card.insertAdjacentHTML('beforeend', '<div class="mod-badge-done">✓</div>');
+  }
+  soundBadge();
+  showToast('🏆 Badge unlocked: ' + (badgeNames[action]||action), true);
+  if(exploredModules.size === total){
+    setTimeout(()=> showToast('🎉 All modules explored — you are now a certified Security Analyst!', true), 900);
+  }
+}
+
+/* ================= MODULE DATA ================= */
+const modIcons = {
+  url: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>',
+  email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  password: '<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  malware: '<path d="M12 2 3 6v6c0 5.4 3.8 9.7 9 11 5.2-1.3 9-5.6 9-11V6l-9-4Z"/><path d="m9 12 2 2 4-4"/>',
+  chatbot: '<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M9 9h.01M15 9h.01"/>',
+  hub: '<path d="M4 19.5V6a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/>',
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  login: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+};
+const modules = [
+  {n:'01', icon:'dashboard', title:'Dashboard', desc:'Security score, recent scans, threat stats and alerts in one live view.', action:'dashboard'},
+  {n:'02', icon:'url', title:'URL Phishing Detector', desc:'Paste any link. AI analyzes structure, domain signals and known patterns.', action:'url'},
+  {n:'03', icon:'email', title:'Email Phishing Analyzer', desc:'Paste email content — suspicious words and links get highlighted instantly.', action:'email'},
+  {n:'04', icon:'password', title:'Password Security Checker', desc:'Real-time strength scoring, crack-time estimate, and a stronger suggestion.', action:'password'},
+  {n:'05', icon:'malware', title:'Malware File Scanner', desc:'Upload a file to scan against threat signatures via the VirusTotal API.', action:'malware'},
+  {n:'06', icon:'chatbot', title:'AI Security Chatbot', desc:'Ask "what is ransomware?" or "how do I avoid phishing?" — get plain answers.', action:'chatbot'},
+  {n:'07', icon:'hub', title:'Security Learning Hub', desc:'Daily tips, attack breakdowns, best practices, and short quizzes.', action:'hub'},
+  {n:'08', icon:'login', title:'User Login & Reports', desc:'Register, log in, view scan history and download PDF reports.', action:'login'}
+];
+const grid = document.getElementById('modules-grid');
+modules.forEach(m=>{
+  const card = document.createElement('div');
+  card.className = 'mod-card';
+  card.dataset.action = m.action;
+  card.innerHTML = `
+    <div class="mod-num">${m.n}</div>
+    <div class="mod-icon"><svg viewBox="0 0 24 24">${modIcons[m.icon]}</svg></div>
+    <h4>${m.title}</h4>
+    <p>${m.desc}</p>
+    <div class="mod-try">Try it live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+  `;
+  card.addEventListener('click', ()=>{ soundClick(); openModal(m.action); });
+  grid.appendChild(card);
+});
+
+/* ================= MODAL SYSTEM ================= */
+const overlay = document.getElementById('modal-overlay');
+const modalBody = document.getElementById('modal-body');
+function closeModal(){ overlay.classList.remove('open'); window.speechSynthesis && window.speechSynthesis.cancel(); }
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeModal(); closeCmdk(); } });
+
+document.getElementById('launch-dashboard').addEventListener('click', ()=>{ soundClick(); document.getElementById('dashboard').scrollIntoView({behavior:'smooth'}); });
+document.getElementById('watch-demo').addEventListener('click', ()=>{ soundClick(); openModal('url'); });
+document.getElementById('login-btn').addEventListener('click', ()=>{ soundClick(); openModal('login'); });
+
+function openModal(kind){
+  overlay.classList.add('open');
+  modalBody.innerHTML = modalTemplates[kind]();
+  wireModal(kind);
+  markExplored(kind);
+}
+
+const modalTemplates = {
+  dashboard: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>📊 Dashboard</h3>
+    <p class="sub">Jump straight to your live security overview.</p>
+    <button class="modal-btn" onclick="closeModal(); document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});">Go to dashboard</button>
+  `,
+  url: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🔗 URL Phishing Detector</h3>
+    <p class="sub">Enter a URL — the AI checks structural red flags in real time.</p>
+    <div class="field"><label>WEBSITE URL</label><input id="url-input" type="text" placeholder="e.g. paypal-secure-verify.com" /></div>
+    <button class="modal-btn" id="url-scan-btn">Analyze URL</button>
+    <div class="result-box" id="url-result"></div>
+  `,
+  email: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>✉️ Email Phishing Analyzer</h3>
+    <p class="sub">Paste email text — suspicious words and links get flagged.</p>
+    <div class="field"><label>EMAIL CONTENT</label><textarea id="email-input" placeholder="Dear customer, your account will be suspended unless you verify immediately at..."></textarea></div>
+    <button class="modal-btn" id="email-scan-btn">Analyze Email</button>
+    <div class="result-box" id="email-result"></div>
+  `,
+  password: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🔐 Password Security Checker</h3>
+    <p class="sub">Strength, estimated crack time, and a stronger suggestion.</p>
+    <div class="field"><label>PASSWORD</label><input id="pw-input" type="text" placeholder="Type a password..." autocomplete="off" /></div>
+    <div class="strength-meter"><div class="strength-fill" id="pw-fill"></div></div>
+    <div class="result-box" id="pw-result" style="margin-top:16px;"></div>
+    <button class="modal-btn" style="margin-top:14px;" id="pw-generate">Generate a strong password instead</button>
+  `,
+  malware: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🧬 Malware File Scanner</h3>
+    <p class="sub">Simulated scan against threat signatures (VirusTotal API in production).</p>
+    <div class="file-drop" id="file-drop">📁 Click to choose a file to scan<input type="file" id="file-input" style="display:none;"></div>
+    <div class="progress-line" id="scan-progress-wrap" style="display:none;"><div class="progress-fill" id="scan-progress"></div></div>
+    <div class="result-box" id="file-result"></div>
+  `,
+  chatbot: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🤖 AI Security Chatbot</h3>
+    <p class="sub">Ask a cybersecurity question in plain language.</p>
+    <div class="chip-row">
+      <span class="chip" data-q="What is phishing?">What is phishing?</span>
+      <span class="chip" data-q="What is ransomware?">What is ransomware?</span>
+      <span class="chip" data-q="What is SQL Injection?">What is SQL Injection?</span>
+      <span class="chip" data-q="How do I avoid phishing?">How do I avoid phishing?</span>
+    </div>
+    <div class="chat-log" id="chat-log"><div class="chat-msg bot">Hi, I'm the CyberShield assistant. Ask me anything about cybersecurity.</div></div>
+    <div class="field" style="margin-bottom:8px;"><input id="chat-input" type="text" placeholder="Type your question..." /></div>
+    <button class="modal-btn" id="chat-send">Send</button>
+  `,
+  hub: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>📘 Security Learning Hub</h3>
+    <p class="sub">Jump to daily tips and the quick quiz.</p>
+    <button class="modal-btn" onclick="closeModal(); document.getElementById('hub').scrollIntoView({behavior:'smooth'});">Go to learning hub</button>
+  `,
+  login: ()=>`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>👤 User Login</h3>
+    <p class="sub">Demo UI only — connects to JWT auth + MongoDB in the full build.</p>
+    <div class="field"><label>EMAIL</label><input type="text" placeholder="you@example.com" /></div>
+    <div class="field"><label>PASSWORD</label><input type="password" placeholder="••••••••" /></div>
+    <button class="modal-btn" id="login-demo-btn">Sign In</button>
+  `
+};
+
+function wireModal(kind){
+  if(kind==='url'){
+    document.getElementById('url-scan-btn').addEventListener('click', ()=>{
+      const val = document.getElementById('url-input').value.trim();
+      if(!val){ showToast('Enter a URL first'); return; }
+      soundClick(); runUrlScan(val);
+    });
+  }
+  if(kind==='email'){
+    document.getElementById('email-scan-btn').addEventListener('click', ()=>{
+      const val = document.getElementById('email-input').value.trim();
+      if(!val){ showToast('Paste email content first'); return; }
+      soundClick(); runEmailScan(val);
+    });
+  }
+  if(kind==='password'){
+    const input = document.getElementById('pw-input');
+    input.addEventListener('input', ()=> checkPassword(input.value));
+    document.getElementById('pw-generate').addEventListener('click', ()=>{
+      soundClick(); const gen = generatePassword(); input.value = gen; checkPassword(gen);
+    });
+  }
+  if(kind==='malware'){
+    const drop = document.getElementById('file-drop');
+    const fileInput = document.getElementById('file-input');
+    drop.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', ()=>{ if(fileInput.files.length) runFileScan(fileInput.files[0].name); });
+  }
+  if(kind==='chatbot'){
+    document.querySelectorAll('.chip').forEach(c=> c.addEventListener('click', ()=> askBot(c.dataset.q)));
+    document.getElementById('chat-send').addEventListener('click', ()=>{
+      const val = document.getElementById('chat-input').value.trim();
+      if(!val) return;
+      askBot(val); document.getElementById('chat-input').value = '';
+    });
+    document.getElementById('chat-input').addEventListener('keydown', (e)=>{ if(e.key==='Enter') document.getElementById('chat-send').click(); });
+  }
+  if(kind==='login'){
+    document.getElementById('login-demo-btn').addEventListener('click', ()=>{
+      soundSuccess(); closeModal(); showToast('Demo mode — connect backend for real auth');
+    });
+  }
+}
+
+/* ---------- PDF REPORT GENERATION ---------- */
+function downloadReport(title, lines){
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFillColor(6,10,18); doc.rect(0,0,210,32,'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(16);
+    doc.text('AI CyberShield — Scan Report', 14, 18);
+    doc.setFontSize(10); doc.setTextColor(200,220,230);
+    doc.text(new Date().toLocaleString(), 14, 26);
+    doc.setTextColor(20,20,20); doc.setFontSize(13);
+    doc.text(title, 14, 44);
+    doc.setFontSize(11);
+    let y = 56;
+    lines.forEach(l=>{ doc.text(String(l), 14, y); y += 8; });
+    doc.setFontSize(9); doc.setTextColor(140,140,140);
+    doc.text('Generated by AI CyberShield demo build · Final Year BCA Project', 14, 285);
+    doc.save('cybershield-report.pdf');
+    showToast('📄 Report downloaded');
+    soundClick();
+  }catch(e){ showToast('PDF export unavailable offline'); }
+}
+
+/* ---------- URL SCAN LOGIC ---------- */
+function runUrlScan(url){
+  const box = document.getElementById('url-result');
+  box.classList.remove('show');
+  const btn = document.getElementById('url-scan-btn');
+  btn.textContent = 'Analyzing...';
+  setTimeout(()=>{
+    btn.textContent = 'Analyze URL';
+    const lower = url.toLowerCase();
+    const suspiciousWords = ['secure','verify','login','update','account','confirm','banking','alert','suspend','free','win','prize'];
+    const hits = suspiciousWords.filter(w=>lower.includes(w));
+    const hasHyphens = (lower.match(/-/g)||[]).length;
+    const noHttps = !lower.startsWith('https');
+    const suspiciousTld = /\.(xyz|tk|click|top|info|loan)$/.test(lower.replace(/^https?:\/\//,'').split('/')[0]);
+    let score = hits.length*18 + hasHyphens*8 + (noHttps?15:0) + (suspiciousTld?25:0);
+    score = Math.min(score, 96);
+    const isSafe = score < 35, isWarn = score >= 35 && score < 60;
+    box.className = 'result-box show';
+    const verdictClass = isSafe ? 'safe' : (isWarn ? 'warn' : 'risk');
+    const verdictText = isSafe ? '✅ SAFE' : (isWarn ? '⚠️ SUSPICIOUS' : '🚨 UNSAFE — Likely Phishing');
+    box.innerHTML = `
+      <div class="result-verdict ${verdictClass}">${verdictText}</div>
+      <div class="line">Risk level: <b>${score}%</b></div>
+      <div class="line">Reason: ${hits.length ? 'Contains flagged keyword(s): ' + hits.map(h=>'<span class="hl">'+h+'</span>').join(', ') : 'No flagged keywords found.'}</div>
+      <div class="line">${noHttps ? 'Connection is not using HTTPS.' : 'Uses HTTPS encryption.'} ${suspiciousTld ? 'Domain extension is commonly abused.' : ''}</div>
+      <button class="modal-btn secondary" id="url-download">⬇ Download PDF report</button>
+    `;
+    document.getElementById('url-download').addEventListener('click', ()=> downloadReport('URL Scan: '+url, [
+      'Verdict: '+verdictText.replace(/[^\x00-\x7F]/g,'').trim(), 'Risk level: '+score+'%',
+      'Flagged keywords: '+(hits.join(', ')||'none'), 'HTTPS: '+(!noHttps), 'Suspicious TLD: '+suspiciousTld
+    ]));
+    if(isSafe){ soundSuccess(); speak('This link looks safe.'); }
+    else { soundAlert(); speak('Warning. This link may be unsafe.'); }
+  }, 800);
+}
+
+/* ---------- EMAIL SCAN LOGIC ---------- */
+function runEmailScan(text){
+  const box = document.getElementById('email-result');
+  const btn = document.getElementById('email-scan-btn');
+  btn.textContent = 'Analyzing...';
+  setTimeout(()=>{
+    btn.textContent = 'Analyze Email';
+    const flagWords = ['urgent','verify','suspend','password','click here','act now','limited time','confirm your account','bank','winner','free','gift card','update your information'];
+    const lower = text.toLowerCase();
+    let highlighted = text, count = 0;
+    flagWords.forEach(w=>{
+      if(lower.includes(w)){ count++; const re = new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'); highlighted = highlighted.replace(re, '<span class="hl">$1</span>'); }
+    });
+    const linkCount = (text.match(/https?:\/\/\S+/g)||[]).length;
+    const score = Math.min(count*15 + linkCount*10, 97);
+    const isSafe = score < 30;
+    box.className = 'result-box show';
+    box.innerHTML = `
+      <div class="result-verdict ${isSafe?'safe':'risk'}">${isSafe?'✅ LOW RISK':'🚨 PHISHING PROBABILITY: '+score+'%'}</div>
+      <div class="line">Flagged phrases found: ${count}</div>
+      <div class="line">Links detected: ${linkCount}</div>
+      <div class="line" style="margin-top:10px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:8px;">${highlighted}</div>
+      <button class="modal-btn secondary" id="email-download">⬇ Download PDF report</button>
+    `;
+    document.getElementById('email-download').addEventListener('click', ()=> downloadReport('Email Scan Report', [
+      'Verdict: '+(isSafe?'Low risk':'Phishing probability '+score+'%'), 'Flagged phrases: '+count, 'Links detected: '+linkCount
+    ]));
+    isSafe ? soundSuccess() : soundAlert();
+  }, 800);
+}
+
+/* ---------- PASSWORD LOGIC ---------- */
+function checkPassword(pw){
+  const fill = document.getElementById('pw-fill');
+  const box = document.getElementById('pw-result');
+  if(!pw){ fill.style.width='0%'; box.classList.remove('show'); return; }
+  let score = 0;
+  if(pw.length>=8) score+=20;
+  if(pw.length>=12) score+=15;
+  if(/[a-z]/.test(pw)) score+=10;
+  if(/[A-Z]/.test(pw)) score+=15;
+  if(/[0-9]/.test(pw)) score+=15;
+  if(/[^A-Za-z0-9]/.test(pw)) score+=25;
+  score = Math.min(score,100);
+  let color = 'var(--red)', label='Very Weak';
+  if(score>=80){color='var(--green)';label='Very Strong';}
+  else if(score>=60){color='var(--cyan)';label='Strong';}
+  else if(score>=40){color='var(--amber)';label='Moderate';}
+  else if(score>=20){color='#ff7a3d';label='Weak';}
+  fill.style.width = score+'%'; fill.style.background = color;
+  const charset = (/[a-z]/.test(pw)?26:0)+(/[A-Z]/.test(pw)?26:0)+(/[0-9]/.test(pw)?10:0)+(/[^A-Za-z0-9]/.test(pw)?32:0) || 1;
+  const combos = Math.pow(charset, pw.length);
+  const seconds = combos / 1e9 / 2;
+  const crackTime = formatCrackTime(seconds);
+  box.className = 'result-box show';
+  box.innerHTML = `
+    <div class="result-verdict" style="color:${color}">${label} — ${score}/100</div>
+    <div class="line">Estimated crack time: <b>${crackTime}</b></div>
+    <div class="line">${score<60 ? 'Add uppercase letters, numbers, and symbols to strengthen it.' : 'Good mix of character types.'}</div>
+  `;
+}
+function formatCrackTime(seconds){
+  if(seconds < 1) return 'instantly';
+  const units = [['years',31536000],['days',86400],['hours',3600],['minutes',60],['seconds',1]];
+  for(const [name,secs] of units){
+    if(seconds >= secs){ const val = seconds/secs; if(val > 1e6) return 'centuries'; return Math.round(val).toLocaleString()+' '+name; }
+  }
+  return 'instantly';
+}
+function generatePassword(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+  let out = ''; for(let i=0;i<14;i++) out += chars[Math.floor(Math.random()*chars.length)]; return out;
+}
+
+/* ---------- FILE SCAN LOGIC ---------- */
+function runFileScan(name){
+  const wrap = document.getElementById('scan-progress-wrap');
+  const bar = document.getElementById('scan-progress');
+  const box = document.getElementById('file-result');
+  wrap.style.display='block'; bar.style.width='0%'; box.classList.remove('show');
+  let p = 0;
+  const iv = setInterval(()=>{
+    p += Math.random()*18;
+    if(p>=100){ p=100; clearInterval(iv); finishFileScan(name, box); }
+    bar.style.width = p+'%';
+  }, 150);
+}
+function finishFileScan(name, box){
+  const risky = /\.(exe|scr|bat|vbs)$/i.test(name) || Math.random() < 0.15;
+  box.className = 'result-box show';
+  box.innerHTML = (risky ? `
+    <div class="result-verdict risk">🚨 THREAT DETECTED</div>
+    <div class="line">File: ${name}</div>
+    <div class="line">Flagged by 3/71 engines — Trojan.Generic signature match</div>
+  ` : `
+    <div class="result-verdict safe">✅ CLEAN</div>
+    <div class="line">File: ${name}</div>
+    <div class="line">0/71 engines flagged this file</div>
+  `) + `<button class="modal-btn secondary" id="file-download">⬇ Download PDF report</button>`;
+  document.getElementById('file-download').addEventListener('click', ()=> downloadReport('Malware Scan: '+name, [
+    'Verdict: '+(risky?'Threat detected':'Clean'), 'Engines flagged: '+(risky?'3/71':'0/71')
+  ]));
+  risky ? soundAlert() : soundSuccess();
+  speak(risky ? 'Warning. Threat detected in this file.' : 'File scan complete. No threats found.');
+}
+
+/* ---------- CHATBOT LOGIC ---------- */
+const botAnswers = {
+  'what is phishing': "Phishing is a scam where attackers pose as a trustworthy source — usually by email or fake websites — to trick you into revealing passwords, card numbers, or personal data.",
+  'what is ransomware': "Ransomware is malicious software that encrypts your files and demands payment for the decryption key. Regular offline backups are the best defense.",
+  'what is sql injection': "SQL Injection happens when an attacker sneaks malicious database commands through an input field. Using parameterized queries prevents it.",
+  'how do i avoid phishing': "Check the sender's actual email address, hover over links before clicking, never enter passwords from an email link, and enable two-factor authentication.",
+  'what is malware': "Malware is any software designed to damage, disrupt, or gain unauthorized access to a system — including viruses, worms, trojans, and spyware.",
+  'what is two factor authentication': "Two-factor authentication (2FA) adds a second verification step beyond your password, like a code from your phone, making accounts much harder to breach."
+};
+function askBot(q){
+  const log = document.getElementById('chat-log');
+  const userMsg = document.createElement('div'); userMsg.className = 'chat-msg user'; userMsg.textContent = q;
+  log.appendChild(userMsg); log.scrollTop = log.scrollHeight;
+  setTimeout(()=>{
+    const key = q.toLowerCase().replace(/[?.!]/g,'').trim();
+    let answer = botAnswers[key];
+    if(!answer){
+      const found = Object.keys(botAnswers).find(k => key.includes(k.split(' ').slice(-2).join(' ')) || k.includes(key));
+      answer = found ? botAnswers[found] : "I don't have a canned answer for that yet in this demo — but in the full build this connects to the Gemini/OpenAI API for a real-time response.";
+    }
+    const botMsg = document.createElement('div'); botMsg.className = 'chat-msg bot'; botMsg.textContent = answer;
+    log.appendChild(botMsg); log.scrollTop = log.scrollHeight; soundClick();
+  }, 450);
+}
+
+/* ================= QUIZ ================= */
+document.querySelectorAll('.quiz-opt').forEach(opt=>{
+  opt.addEventListener('click', function(){
+    const correct = this.dataset.correct === 'true';
+    document.querySelectorAll('.quiz-opt').forEach(o=>{ o.disabled = true; if(o.dataset.correct==='true') o.classList.add('correct'); });
+    if(!correct) this.classList.add('wrong');
+    document.getElementById('quiz-feedback').textContent = correct ? '✅ Correct! Phishing tricks users into revealing sensitive info.' : '❌ Not quite — the correct answer is highlighted above.';
+    correct ? soundSuccess() : soundAlert();
+  });
+});
+
+/* ================= NAV SCROLL-SPY ================= */
+const sectionIds = ['dashboard','threatmap','modules','hub'];
+const navLinkMap = {};
+document.querySelectorAll('.nav-links a').forEach(a=>{ navLinkMap[a.getAttribute('href').slice(1)] = a; });
+const spyIO = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = navLinkMap[entry.target.id];
+    if(!link) return;
+    if(entry.isIntersecting){ document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active')); link.classList.add('active'); }
+  });
+},{rootMargin:'-45% 0px -45% 0px'});
+sectionIds.forEach(id=>{ const el = document.getElementById(id); if(el) spyIO.observe(el); });
+
+/* ================= COMMAND PALETTE ================= */
+const cmdkOverlay = document.getElementById('cmdk-overlay');
+const cmdkInput = document.getElementById('cmdk-input');
+const cmdkList = document.getElementById('cmdk-list');
+const cmdkItems = [
+  {title:'Dashboard', sub:'Jump to section', icon:'dashboard', run:()=>{ closeCmdk(); document.getElementById('dashboard').scrollIntoView({behavior:'smooth'}); }},
+  {title:'Global Threat Map', sub:'Jump to section', icon:'url', run:()=>{ closeCmdk(); document.getElementById('threatmap').scrollIntoView({behavior:'smooth'}); }},
+  {title:'Learning Hub', sub:'Jump to section', icon:'hub', run:()=>{ closeCmdk(); document.getElementById('hub').scrollIntoView({behavior:'smooth'}); }},
+  {title:'URL Phishing Detector', sub:'Open module', icon:'url', run:()=>{ closeCmdk(); openModal('url'); }},
+  {title:'Email Phishing Analyzer', sub:'Open module', icon:'email', run:()=>{ closeCmdk(); openModal('email'); }},
+  {title:'Password Security Checker', sub:'Open module', icon:'password', run:()=>{ closeCmdk(); openModal('password'); }},
+  {title:'Malware File Scanner', sub:'Open module', icon:'malware', run:()=>{ closeCmdk(); openModal('malware'); }},
+  {title:'AI Security Chatbot', sub:'Open module', icon:'chatbot', run:()=>{ closeCmdk(); openModal('chatbot'); }},
+  {title:'User Login', sub:'Open module', icon:'login', run:()=>{ closeCmdk(); openModal('login'); }},
+];
+let cmdkActive = 0, cmdkFiltered = cmdkItems;
+function renderCmdk(){
+  if(!cmdkFiltered.length){ cmdkList.innerHTML = '<div class="cmdk-empty">No results found</div>'; return; }
+  cmdkList.innerHTML = cmdkFiltered.map((it,i)=>`
+    <div class="cmdk-item ${i===cmdkActive?'active':''}" data-i="${i}">
+      <div class="cmdk-icon"><svg viewBox="0 0 24 24">${modIcons[it.icon]}</svg></div>
+      <div><div class="cmdk-title">${it.title}</div><div class="cmdk-sub">${it.sub}</div></div>
+    </div>`).join('');
+  cmdkList.querySelectorAll('.cmdk-item').forEach(el=>{
+    el.addEventListener('click', ()=> cmdkFiltered[+el.dataset.i].run());
+    el.addEventListener('mouseenter', ()=>{ cmdkActive = +el.dataset.i; renderCmdk(); });
+  });
+}
+function openCmdk(){
+  cmdkOverlay.classList.add('open'); cmdkInput.value=''; cmdkFiltered = cmdkItems; cmdkActive = 0; renderCmdk();
+  setTimeout(()=> cmdkInput.focus(), 50);
+}
+function closeCmdk(){ cmdkOverlay.classList.remove('open'); }
+document.getElementById('cmdk-btn').addEventListener('click', ()=>{ soundClick(); openCmdk(); });
+cmdkOverlay.addEventListener('click', (e)=>{ if(e.target===cmdkOverlay) closeCmdk(); });
+cmdkInput.addEventListener('input', ()=>{
+  const q = cmdkInput.value.toLowerCase();
+  cmdkFiltered = cmdkItems.filter(it => it.title.toLowerCase().includes(q));
+  cmdkActive = 0; renderCmdk();
+});
+cmdkInput.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowDown'){ e.preventDefault(); cmdkActive = Math.min(cmdkActive+1, cmdkFiltered.length-1); renderCmdk(); }
+  if(e.key==='ArrowUp'){ e.preventDefault(); cmdkActive = Math.max(cmdkActive-1, 0); renderCmdk(); }
+  if(e.key==='Enter'){ if(cmdkFiltered[cmdkActive]) cmdkFiltered[cmdkActive].run(); }
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='/' && !cmdkOverlay.classList.contains('open') && !overlay.classList.contains('open') && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+    e.preventDefault(); soundClick(); openCmdk();
+  }
+});
+
+/* enable audio context on first interaction (browser policy) */
+document.body.addEventListener('click', ()=>{ try{ ctx(); }catch(e){} }, {once:true});
+</script>
+</body>
+</html>
